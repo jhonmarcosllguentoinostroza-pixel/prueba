@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salud Conectada - Plataforma UX/UI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Barra de Navegación Superior (30% Azul Marino Profundo) -->
+  <header class="navbar">
+    <div class="logo">Salud<span>Conectada</span></div>
+    <nav class="nav-tabs" aria-label="Navegación de segmentos">
+      <button class="tab-btn active" onclick="switchView('vista1', this)">1. Estudiantes / Trabajadores</button>
+      <button class="tab-btn" onclick="switchView('vista2', this)">2. Adultos Mayores / Crónicos</button>
+      <button class="tab-btn" onclick="switchView('vista3', this)">3. Familias / Cabezas de Hogar</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- =========================================================
+         VISTA 1: PACIENTES ESTUDIANTES O TRABAJADORES
+         ========================================================= -->
+    <section id="vista1" class="view-section active">
+      <div class="section-header">
+        <div>
+          <h1>Atención Rápida en Tránsito</h1>
+          <p class="subtitle">Consulta tu historial y agenda citas compatibles con tu horario sin llenar formularios repetitivos.</p>
+        </div>
+        <span class="hci-badge">HCI: Prevención de errores &amp; Organización por facetas</span>
+      </div>
+
+      <div class="grid-2-col">
+        <!-- Buscador por DNI o Nombre -->
+        <div class="card">
+          <div class="card-header-secondary">
+            <h2>1. Identificación Rápida del Paciente</h2>
+            <span class="hci-badge light">Autollenado</span>
+          </div>
+          <div class="card-body">
+            <label for="search-input" class="form-label">Ingresa tu DNI o Nombre completo:</label>
+            <div class="input-group">
+              <input type="text" id="search-input" placeholder="Ej. 72458910 o Carlos Mendoza" value="72458910">
+              <button class="btn-accent" onclick="buscarPaciente()">Buscar</button>
+            </div>
+            <small class="helper-text">Prueba con "72458910" o escribe cualquier nombre para simular.</small>
+
+            <div id="patient-result" class="result-box">
+              <div class="status-banner success">✔ Datos recuperados automáticamente (0 formularios extra)</div>
+              <p><strong>Paciente:</strong> Carlos Alberto Mendoza Ruiz (27 años)</p>
+              <p><strong>Antecedentes clínicos:</strong> Sin alergias registradas | Último chequeo: Hace 8 meses | Grupo: O+</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agendamiento rápido con filtro horario -->
+        <div class="card">
+          <div class="card-header-secondary">
+            <h2>2. Agendar Cita por Horario Laboral</h2>
+            <span class="hci-badge light">Visibilidad del estado</span>
+          </div>
+          <div class="card-body">
+            <div class="filter-row">
+              <div>
+                <label for="filtro-dia" class="form-label">Día preferido:</label>
+                <select id="filtro-dia" onchange="filtrarCitas()">
+                  <option value="Todos">Todos los días</option>
+                  <option value="Lunes a Viernes">Lunes a Viernes (Post-trabajo)</option>
+                  <option value="Sábado">Sábado (Mañana)</option>
+                </select>
+              </div>
+              <div>
+                <label for="filtro-hora" class="form-label">Franja horaria:</label>
+                <select id="filtro-hora" onchange="filtrarCitas()">
+                  <option value="Tarde-Noche">18:00 - 21:00 hrs</option>
+                  <option value="Mañana">08:00 - 12:00 hrs</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="citas-disponibles" class="slots-list">
+              <!-- Generado por JS -->
+            </div>
+            <div id="reserva-feedback" class="status-banner success hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Burbuja Flotante Chatbot IA -->
+      <button class="floating-bubble" onclick="toggleChatbot()" aria-label="Abrir asistente de síntomas IA">
+        🤖 Asistente IA
+      </button>
+
+      <!-- Ventana Emergente Chatbot IA -->
+      <div id="chatbot-window" class="floating-window hidden">
+        <div class="window-header">
+          <span>🤖 Triaje Inteligente (IA)</span>
+          <button class="close-btn" onclick="toggleChatbot()">✖</button>
+        </div>
+        <div class="window-body" id="chat-messages">
+          <div class="bot-msg">
+            Hola Carlos. Cuéntame tus síntomas o elige una opción rápida. <strong>Nota:</strong> Nunca agendaré una cita sin tu confirmación explícita.
+          </div>
+          <div class="quick-replies">
+            <button class="chip-btn" onclick="simularChat('Tengo dolor de cabeza y fatiga visual')">Dolor de cabeza / fatiga</button>
+            <button class="chip-btn" onclick="simularChat('Quiero un chequeo preventivo anual')">Chequeo preventivo</button>
+          </div>
+        </div>
+        <div class="window-footer">
+          <input type="text" id="chat-input" placeholder="Escribe tus síntomas...">
+          <button class="btn-accent" onclick="enviarChatManual()">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 2: PACIENTES CON EDAD AVANZADA O ENFERMEDADES CRÓNICAS
+         ========================================================= -->
+    <section id="vista2" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1>Especialidades y Atención Accesible</h1>
+          <p class="subtitle">Lectura clara, descripciones en audio y navegación guiada por voz paso a paso.</p>
+        </div>
+        <div class="accessibility-controls">
+          <button class="btn-secondary-outline" onclick="cambiarTamanoTexto(1)">A+ Aumentar letra</button>
+          <button class="btn-secondary-outline" onclick="cambiarTamanoTexto(-1)">A- Normal</button>
+          <span class="hci-badge">HCI: Diseño Inclusivo &amp; Información Perceptible</span>
+        </div>
+      </div>
+
+      <div id="audio-status" class="status-banner info hidden"></div>
+
+      <div class="grid-3-col accessible-text" id="especialidades-grid">
+        <div class="card specialty-card">
+          <div class="card-header-secondary">
+            <h2>Cardiología</h2>
+            <button class="audio-btn" onclick="reproducirAudio('Cardiología: Especialidad dedicada al cuidado del corazón, control de presión arterial e hipertensión.')" title="Escuchar descripción">
+              🔊 Escuchar
+            </button>
+          </div>
+          <div class="card-body">
+            <p class="large-desc">Especialidad dedicada al cuidado del corazón, control de presión arterial, hipertensión y seguimiento cardiovascular continuo.</p>
+            <button class="btn-accent full-width" onclick="seleccionarEspecialidad('Cardiología')">Seleccionar Especialidad</button>
+          </div>
+        </div>
+
+        <div class="card specialty-card">
+          <div class="card-header-secondary">
+            <h2>Endocrinología</h2>
+            <button class="audio-btn" onclick="reproducirAudio('Endocrinología: Control integral de diabetes, glucosa, tiroides y metabolismo hormonal.')" title="Escuchar descripción">
+              🔊 Escuchar
+            </button>
+          </div>
+          <div class="card-body">
+            <p class="large-desc">Control integral de diabetes, niveles de glucosa en sangre, problemas de tiroides y equilibrio metabólico.</p>
+            <button class="btn-accent full-width" onclick="seleccionarEspecialidad('Endocrinología')">Seleccionar Especialidad</button>
+          </div>
+        </div>
+
+        <div class="card specialty-card">
+          <div class="card-header-secondary">
+            <h2>Medicina Interna</h2>
+            <button class="audio-btn" onclick="reproducirAudio('Medicina Interna: Atención integral para adultos con múltiples condiciones crónicas y revisión general de exámenes.')" title="Escuchar descripción">
+              🔊 Escuchar
+            </button>
+          </div>
+          <div class="card-body">
+            <p class="large-desc">Atención integral para adultos con condiciones crónicas, ajuste de medicamentos y revisión completa de análisis.</p>
+            <button class="btn-accent full-width" onclick="seleccionarEspecialidad('Medicina Interna')">Seleccionar Especialidad</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="especialidad-confirmacion" class="card confirmation-panel hidden">
+        <div class="card-body">
+          <h3>Resumen de Selección (Reconocimiento antes que recuerdo)</h3>
+          <p id="texto-especialidad-elegida" class="large-desc"></p>
+          <button class="btn-accent" onclick="confirmarCitaAdulto()">✔ Confirmar Reserva de Cita</button>
+        </div>
+      </div>
+
+      <!-- Burbuja Flotante Asistente de Voz -->
+      <button class="floating-bubble voice-bubble" onclick="toggleVoiceAssistant()" aria-label="Abrir guía por voz">
+        🎙️ Guía por Voz
+      </button>
+
+      <!-- Ventana Emergente Asistente de Voz -->
+      <div id="voice-window" class="floating-window voice-win hidden">
+        <div class="window-header">
+          <span>🎙️ Asistente de Voz Guiado</span>
+          <button class="close-btn" onclick="detenerConversacionVoz()">✖</button>
+        </div>
+        <div class="window-body">
+          <div class="voice-indicator" id="voice-state">● Micrófono escuchando...</div>
+          <p class="bot-msg" id="voice-transcript">
+            "Hola, estoy aquí para orientarte. Puedes preguntarme qué hace cada botón o decir qué especialidad buscas. No confirmaré ninguna cita sin tu aprobación verbal."
+          </p>
+          <div class="quick-replies">
+            <button class="chip-btn" onclick="consultarVoz('¿Qué debo hacer en esta pantalla?')">"¿Qué hago aquí?"</button>
+            <button class="chip-btn" onclick="consultarVoz('Quiero reservar Cardiología')">"Reservar Cardiología"</button>
+          </div>
+        </div>
+        <div class="window-footer voice-controls">
+          <button id="mute-btn" class="btn-secondary-outline" onclick="toggleMuteVoz()">🔇 Silenciar Micrófono</button>
+          <button class="btn-danger" onclick="detenerConversacionVoz()">⏹ Detener Conversación</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 3: PADRES, MADRES O CABEZAS DE FAMILIA
+         ========================================================= -->
+    <section id="vista3" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1>Gestión Familiar y Agente Inteligente de Alertas</h1>
+          <p class="subtitle">Administra perfiles clínicos de tu hogar y personaliza recordatorios bajo tu control total.</p>
+        </div>
+        <span class="hci-badge">HCI: Control y libertad del usuario &amp; Consistencia</span>
+      </div>
+
+      <div class="grid-2-col">
+        <!-- Panel de Administración de Perfiles Familiares -->
+        <div class="card">
+          <div class="card-header-secondary">
+            <h2>1. Perfiles Familiares y Reservas</h2>
+            <button class="btn-accent small-btn" onclick="toggleFormFamiliar()">+ Agregar Integrante</button>
+          </div>
+          <div class="card-body">
+            <!-- Formulario rápido para agregar familiar -->
+            <div id="nuevo-familiar-box" class="sub-box hidden">
+              <input type="text" id="fam-nombre" placeholder="Nombre del familiar (ej. Lucía)">
+              <input type="text" id="fam-parentesco" placeholder="Parentesco (ej. Hija - 4 años)">
+              <input type="text" id="fam-clinica" placeholder="Dato clínico clave (ej. Vacuna refuerzo)">
+              <button class="btn-accent" onclick="agregarFamiliar()">Guardar Perfil</button>
+            </div>
+
+            <label class="form-label">Selecciona un integrante para ver/editar sus datos y reservas:</label>
+            <div id="family-tabs" class="family-selector">
+              <!-- Generado por JS -->
+            </div>
+
+            <div id="family-detail-card" class="sub-box">
+              <!-- Detalle editable generado por JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Agente Inteligente de Alertas de Citas -->
+        <div class="card">
+          <div class="card-header-secondary">
+            <h2>2. Agente Inteligente de Alertas</h2>
+            <span class="hci-badge light">IA Controlable</span>
+          </div>
+          <div class="card-body">
+            <div class="switch-row">
+              <strong>Estado de la alerta para esta reserva:</strong>
+              <label class="switch">
+                <input type="checkbox" id="alerta-toggle" checked onchange="actualizarEstadoAlerta()">
+                <span class="slider round"></span>
+              </label>
+              <span id="alerta-status-text" class="badge-on">ACTIVADA (ON)</span>
+            </div>
+
+            <div id="alerta-config-body">
+              <p class="selected-booking-label" id="alerta-reserva-titulo">Reserva seleccionada: Pediatría - Control de crecimiento</p>
+
+              <label class="form-label">Frecuencia de notificación:</label>
+              <div class="radio-group">
+                <label><input type="radio" name="tipo-alerta" value="multiple" checked onchange="toggleTipoAlerta()"> Alertas múltiples</label>
+                <label><input type="radio" name="tipo-alerta" value="unica" onchange="toggleTipoAlerta()"> Alerta única</label>
+              </div>
+
+              <div id="opcion-multiple" class="sub-option">
+                <label for="intervalo-select" class="form-label">Intervalo entre alertas:</label>
+                <select id="intervalo-select">
+                  <option>Cada 12 horas (desde 2 días antes)</option>
+                  <option>Cada 6 horas el día previo</option>
+                  <option>24 horas antes y 2 horas antes</option>
+                </select>
+              </div>
+
+              <div id="opcion-unica" class="sub-option hidden">
+                <label for="antelacion-select" class="form-label">Tiempo de recepción con antelación:</label>
+                <select id="antelacion-select">
+                  <option>24 horas antes de la cita</option>
+                  <option>3 horas antes de la cita</option>
+                  <option>1 hora antes de la cita</option>
+                </select>
+              </div>
+
+              <label class="form-label">Información a incluir en la alerta (Checklist):</label>
+              <div class="checklist-box">
+                <label><input type="checkbox" checked> Requisitos previos (ej. Ir en ayunas / traer carnet)</label>
+                <label><input type="checkbox" checked> Fecha, hora exacta y sede de atención</label>
+                <label><input type="checkbox"> Nombre del médico y consultorio</label>
+                <label><input type="checkbox"> Enlace directo para reprogramar o cancelar</label>
+              </div>
+
+              <label class="form-label">Medio de recepción:</label>
+              <div class="radio-group">
+                <label><input type="checkbox" checked> WhatsApp</label>
+                <label><input type="checkbox" checked> Correo Electrónico</label>
+              </div>
+
+              <button class="btn-accent full-width" onclick="guardarConfigAlerta()">Guardar Configuración de Alerta</button>
+              <div id="alerta-feedback" class="status-banner success hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
